@@ -388,3 +388,16 @@ describe("helpline links", () => {
     expect(links[0].getAttribute("href")).toBe("https://example.gov.in/pmjay");
   });
 });
+
+describe("ResultsPage start again link", () => {
+  it.each(["en-IN", "hi-IN"])("links back to the first question in the same language (%s)", async (langCode) => {
+    langRef.current = langCode;
+    setPendingResults({ results: [result], langCode });
+    render(<ResultsPage />);
+    await screen.findByText("Fixture Pension");
+    const link = screen.getByRole("link", { name: langCode === "en-IN" ? "Start again" : /फिर/ });
+    expect(link.getAttribute("href")).toMatch(new RegExp(`^/${langCode}/questions/?$`));
+    // Hidden on the printed page, like the print button beside it.
+    expect(link.closest(".print\\:hidden")).not.toBeNull();
+  });
+});

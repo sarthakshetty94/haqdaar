@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import SchemeCard from "@/components/SchemeCard";
@@ -138,8 +139,11 @@ export default function ResultsPage() {
             {t(langCode, "results.title")}
           </h1>
 
-          <div className="mt-6 print:hidden">
+          <div className="mt-6 flex flex-col gap-3 print:hidden">
             <PrintButton label={t(langCode, "results.print")} />
+            <Link href={`/${langCode}/questions/`} className="btn-secondary pop w-full text-lg">
+              {t(langCode, "nav.exit")}
+            </Link>
           </div>
 
           <p className="mt-8 border-t border-border pt-6 text-base leading-relaxed text-text-muted">
