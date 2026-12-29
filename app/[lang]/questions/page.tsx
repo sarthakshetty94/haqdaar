@@ -143,6 +143,7 @@ function NumberField({
   dir,
   unit,
   onSubmit,
+  invalid = false,
 }: {
   autoFocus: boolean;
   value: string;
@@ -157,6 +158,8 @@ function NumberField({
   unit?: string;
   /** Fired on Enter, so the keypad's Go key advances the step. */
   onSubmit?: () => void;
+  /** True while the validation message is shown, so the box announces the problem. */
+  invalid?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const checkedForEarlyTyping = useRef(false);
@@ -178,7 +181,8 @@ function NumberField({
       type="number"
       inputMode="decimal"
       autoFocus={autoFocus}
-      aria-describedby="question-example"
+      aria-invalid={invalid || undefined}
+      aria-describedby={invalid ? "question-example question-problem" : "question-example"}
       // Let the page scroll instead of stepping a focused number input.
       onWheel={(e) => e.currentTarget.blur()}
       onKeyDown={(e) => {
@@ -378,6 +382,7 @@ export default function Questionnaire() {
             setBadNumberInput(badInput);
           }}
           dir={dir}
+          invalid={hasInput && !valid}
           unit={unitKey ? t(langCode, unitKey) : undefined}
           onSubmit={() => {
             if (valid && !submitting) {

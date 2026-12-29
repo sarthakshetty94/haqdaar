@@ -361,8 +361,24 @@ describe("numeric entry", () => {
     const age = screen.getByLabelText("How old are you?") as HTMLInputElement;
     const next = () => screen.getByRole("button", { name: "Next" }) as HTMLButtonElement;
 
-    // Empty box shows no message.
+    // Empty box shows no message and is not marked invalid.
     expect(screen.queryByRole("status")).toBeNull();
+    expect(age.getAttribute("aria-invalid")).toBeNull();
+    expect(age.getAttribute("aria-describedby")).toBe("question-example");
+
+    // An out-of-range number marks the box invalid and describes it by the message.
+    fireEvent.change(age, { target: { value: "150" } });
+    const problem = screen.getByRole("status");
+    expect(problem.id).toBe("question-problem");
+    expect(age.getAttribute("aria-invalid")).toBe("true");
+    expect(age.getAttribute("aria-describedby")).toBe("question-example question-problem");
+
+    // A valid number clears both again.
+    fireEvent.change(age, { target: { value: "67" } });
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(age.getAttribute("aria-invalid")).toBeNull();
+    expect(age.getAttribute("aria-describedby")).toBe("question-example");
+    fireEvent.change(age, { target: { value: "" } });
 
     // Typing "-" leaves the input value "" in browsers, so React may only deliver `input`.
     setBadInput(age, true);

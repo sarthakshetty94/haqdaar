@@ -179,6 +179,7 @@ export default function Question({
 
           {validationMessage && (
             <p
+              id="question-problem"
               role={validationRole}
               className="mt-4 rounded-[var(--radius-md)] border border-pending-rail bg-pending-soft px-4 py-3 text-lg leading-relaxed text-pending"
             >
