@@ -77,6 +77,15 @@ function Section({
  * make. They are translated where `content/schemes` has the language, and are the rule
  * file's English everywhere else — still better than the person not being told why.
  */
+/** The website a source link leads to, e.g. "pib.gov.in" — so links can be told apart. */
+function sourceHostname(url: string): string | null {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "") || null;
+  } catch {
+    return null;
+  }
+}
+
 export default function SchemeCard({ result, langCode }: SchemeCardProps) {
   const { explanation, sources, stateTopUpPossible, outcome } = result;
   const failedCriteria = outcome === "qualifies" ? [] : (result.failedCriteria ?? []);
@@ -205,11 +214,22 @@ export default function SchemeCard({ result, langCode }: SchemeCardProps) {
               href={source.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4 hover:text-accent-hover"
+              className="inline-flex min-h-11 max-w-full flex-wrap items-center font-semibold text-accent underline underline-offset-4 hover:text-accent-hover"
             >
-              <ExternalLink aria-hidden="true" className="me-1.5 inline size-[1.25rem] align-[-4px]" />
+              <ExternalLink aria-hidden="true" className="me-1.5 inline size-[1.25rem] shrink-0 align-[-4px]" />
               {t(langCode, "results.source")}
               {sources.length > 1 ? ` ${index + 1}` : ""}
+              {sourceHostname(source.url) && (
+                <>
+                  {" "}
+                  {/* The hostname is left-to-right even on an RTL page, wraps on a
+                      narrow phone instead of scrolling sideways, and is hidden in
+                      print, where the stylesheet already spells out the full URL. */}
+                  <bdi dir="ltr" className="break-all print:hidden">
+                    ({sourceHostname(source.url)})
+                  </bdi>
+                </>
+              )}
             </a>
             {" — "}
             {t(langCode, "results.checkedOn")}: {formatCheckedOn(source.checkedOn, langCode)}
